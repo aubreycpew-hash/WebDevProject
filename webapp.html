@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Name That Instrument</title>
+    <style>
+        :root {
+            --green: #5f765d;
+            --deep-green: #294b3d;
+            --pale-green: #e4ece3;
+            --cream: #f6f4ee;
+            --paper: #fffefa;
+            --ink: #29332f;
+            --muted: #58665f;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 12% 35%, rgba(95, 118, 93, 0.10), transparent 32rem),
+                radial-gradient(ellipse at 92% 75%, rgba(41, 75, 61, 0.08), transparent 28rem),
+                var(--cream);
+            color: var(--ink);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+        }
+
+        .page-links {
+            position: fixed;
+            top: 0;
+            right: 0;
+            z-index: 5;
+            display: flex;
+            gap: 0.3rem;
+            padding: 0.55rem 0.7rem;
+            border-radius: 0 0 0 0.75rem;
+            background: var(--green);
+            box-shadow: 0 0.25rem 0.9rem rgba(0, 0, 0, 0.2);
+        }
+
+        .page-links a {
+            padding: 0.4rem 0.65rem;
+            border-radius: 0.4rem;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .page-links a:hover,
+        .page-links a:focus-visible { background: rgba(255, 255, 255, 0.18); }
+
+        header {
+            position: relative;
+            overflow: hidden;
+            padding: 6.5rem 1rem 2rem;
+            background: linear-gradient(130deg, #294b3d 0%, #5f765d 55%, #71876b 100%);
+            color: #fff;
+            text-align: center;
+        }
+
+        header::before,
+        header::after {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.08);
+            font-family: Georgia, serif;
+            font-weight: 700;
+            line-height: 1;
+            pointer-events: none;
+        }
+
+        header::before {
+            content: "𝄞";
+            top: 1rem;
+            left: max(2rem, calc(50% - 440px));
+            font-size: clamp(7rem, 20vw, 15rem);
+            transform: rotate(-8deg);
+        }
+
+        header::after {
+            content: "♫";
+            right: max(2rem, calc(50% - 440px));
+            bottom: -2.5rem;
+            font-size: clamp(6rem, 16vw, 12rem);
+            transform: rotate(10deg);
+        }
+
+        header > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        header p { margin: 0; }
+        header .eyebrow { color: #e4ece3; }
+
+        h1 {
+            margin: 0.35rem 0;
+            font-size: clamp(2.2rem, 6vw, 3.6rem);
+            line-height: 1.1;
+        }
+
+        .eyebrow {
+            color: var(--green);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        main {
+            width: min(100% - 2rem, 720px);
+            margin: 2rem auto;
+        }
+
+        .game-card {
+            padding: clamp(1.4rem, 5vw, 2.5rem);
+            border: 1px solid rgba(95, 118, 93, 0.2);
+            border-radius: 22px;
+            background: var(--paper);
+            box-shadow: 0 18px 45px rgba(41, 75, 61, 0.14), 0 3px 8px rgba(41, 51, 47, 0.05);
+        }
+
+        .game-topline {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .score-pill {
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+            background: var(--pale-green);
+            color: var(--deep-green);
+            box-shadow: inset 0 0 0 1px rgba(41, 75, 61, 0.08);
+        }
+
+        .play-row {
+            margin: 1.6rem 0;
+            text-align: center;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .play-button,
+        .next-button {
+            padding: 0.8rem 1.25rem;
+            border: 0;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--deep-green), var(--green));
+            color: #fff;
+            font-weight: 700;
+            box-shadow: 0 5px 12px rgba(41, 75, 61, 0.22);
+            transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+        }
+
+        .play-button:hover,
+        .next-button:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(41, 75, 61, 0.25);
+        }
+
+        .play-button:active,
+        .next-button:active { transform: translateY(0); }
+
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.75rem;
+        }
+
+        .choice {
+            min-height: 58px;
+            padding: 0.7rem;
+            border: 1px solid #d3dfd1;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #fff, #f6f8f3);
+            color: var(--ink);
+            font-weight: 700;
+            box-shadow: 0 3px 8px rgba(41, 51, 47, 0.05);
+            transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease, background 150ms ease;
+        }
+
+        .choice:hover:not(:disabled),
+        .choice:focus-visible {
+            border-color: var(--green);
+            background: var(--pale-green);
+            transform: translateY(-2px);
+            box-shadow: 0 7px 14px rgba(41, 75, 61, 0.12);
+        }
+        .choice:disabled { cursor: default; opacity: 1; }
+        .choice.correct { border-color: #4c8055; background: #e4f1e5; }
+        .choice.incorrect { border-color: #b9665a; background: #f8e9e6; }
+
+        button:focus-visible,
+        a:focus-visible {
+            outline: 3px solid #c7a66a;
+            outline-offset: 3px;
+        }
+
+        #feedback {
+            min-height: 3.2rem;
+            margin: 1.2rem 0 0;
+            color: var(--deep-green);
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .round-controls {
+            display: flex;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-top: 0.8rem;
+        }
+        .next-button[hidden] { display: none; }
+
+        .reset-button {
+            padding: 0.7rem 1rem;
+            border: 1px solid #b8c9b6;
+            border-radius: 999px;
+            background: #fff;
+            color: var(--deep-green);
+            font-weight: 700;
+        }
+
+        .reset-button:hover { background: var(--pale-green); }
+
+        .note {
+            margin: 1.5rem 0 0;
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .audio-credits {
+            margin-top: 1rem;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            background: #f2f5ef;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .audio-credits summary {
+            color: var(--deep-green);
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .audio-credits ul {
+            margin-bottom: 0;
+            padding-left: 1.2rem;
+        }
+
+        footer {
+            padding: 1.25rem;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 520px) {
+            .choices { grid-template-columns: 1fr; }
+            .page-links { gap: 0.1rem; padding: 0.35rem; }
+            .page-links a { padding: 0.35rem 0.45rem; font-size: 0.78rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="page-links" aria-label="Other pages">
+        <a href="index.html">Home</a>
+        <a href="fromscratch.html">Passion</a>
+        <a href="webapp.html" aria-current="page">Game</a>
+    </nav>
+
+    <header>
+        <p class="eyebrow">A listening challenge</p>
+        <h1>Name That Instrument</h1>
+        <p>Play a sound, listen closely, and choose the instrument.</p>
+    </header>
+
+    <main>
+        <section class="game-card" aria-labelledby="question-heading">
+            <div class="game-topline">
+                <span id="round-label">Round 1</span>
+                <span class="score-pill" id="score-label">Score: 0</span>
+            </div>
+
+            <div class="play-row">
+                <h2 id="question-heading">What instrument do you hear?</h2>
+                <button class="play-button" id="play-button" type="button">▶ Play sound</button>
+            </div>
+
+            <div class="choices" id="choices" aria-label="Instrument choices"></div>
+            <p id="feedback" aria-live="polite">Press “Play sound” to begin listening.</p>
+            <div class="round-controls">
+                <button class="next-button" id="next-button" type="button" hidden>Next sound</button>
+                <button class="reset-button" id="reset-button" type="button">Reset score</button>
+            </div>
+            <p class="note">These are real instrument recordings hosted on Wikimedia Commons. Each round plays a short excerpt.</p>
+            <details class="audio-credits">
+                <summary>Audio sources and credits</summary>
+                <ul>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:Violin_open_string.ogg" target="_blank" rel="noopener noreferrer">Violin open string</a> — Clngre, CC BY-SA 3.0 / GFDL.</li>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:Flute.ogg" target="_blank" rel="noopener noreferrer">Flute</a> — hokuspokus, public domain.</li>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:Natural_trumpet_B-flat.ogg" target="_blank" rel="noopener noreferrer">Natural trumpet in B-flat</a> — ПростоУчастник, CC0.</li>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:68448_pinkyfinger_Piano_G.ogg" target="_blank" rel="noopener noreferrer">Piano note G</a> — pinkyfinger, CC BY 2.5.</li>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:Cello_strings.ogg" target="_blank" rel="noopener noreferrer">Cello strings</a> — Georg Feitscher, CC BY-SA 3.0 / GFDL.</li>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:Clarinette_clairon.ogg" target="_blank" rel="noopener noreferrer">Clarinet</a> — Vatekor, CC BY-SA 3.0 / GFDL.</li>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:Gliss.ogg" target="_blank" rel="noopener noreferrer">Harp glissando</a> — Daniel Musiklexikon, public domain.</li>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:Bassoon-technical-dynamics.ogg" target="_blank" rel="noopener noreferrer">Bassoon</a> — Kathleen Walsh, CC BY-SA 3.0 / GFDL.</li>
+                    <li><a href="https://commons.wikimedia.org/wiki/File:Trombone-multiphonics.ogg" target="_blank" rel="noopener noreferrer">Trombone</a> — Jaser 12345, public domain.</li>
+                </ul>
+            </details>
+        </section>
+    </main>
+
+    <footer>Listen carefully—and have fun discovering the sounds of the orchestra.</footer>
+
+    <script>
+        const instruments = [
+            { name: "Violin", audio: "https://upload.wikimedia.org/wikipedia/commons/7/73/Violin_open_string.ogg" },
+            { name: "Flute", audio: "https://upload.wikimedia.org/wikipedia/commons/0/05/Flute.ogg" },
+            { name: "Trumpet", audio: "https://upload.wikimedia.org/wikipedia/commons/3/38/Natural_trumpet_B-flat.ogg" },
+            { name: "Piano", audio: "https://upload.wikimedia.org/wikipedia/commons/4/46/68448_pinkyfinger_Piano_G.ogg" },
+            { name: "Cello", audio: "https://upload.wikimedia.org/wikipedia/commons/d/d0/Cello_strings.ogg" },
+            { name: "Clarinet", audio: "https://upload.wikimedia.org/wikipedia/commons/1/12/Clarinette_clairon.ogg" },
+            { name: "Harp", audio: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Gliss.ogg" },
+            { name: "Bassoon", audio: "https://upload.wikimedia.org/wikipedia/commons/9/91/Bassoon-technical-dynamics.ogg" },
+            { name: "Trombone", audio: "https://upload.wikimedia.org/wikipedia/commons/a/ab/Trombone-multiphonics.ogg" }
+        ];
+
+        const audioPlayer = new Audio();
+        audioPlayer.preload = "auto";
+        let currentInstrument;
+        let stopAudioTimer;
+        let score = 0;
+        let round = 0;
+        let answered = false;
+
+        const choicesElement = document.getElementById("choices");
+        const feedbackElement = document.getElementById("feedback");
+        const nextButton = document.getElementById("next-button");
+
+        function shuffle(items) {
+            const shuffled = [...items];
+            for (let index = shuffled.length - 1; index > 0; index -= 1) {
+                const randomIndex = Math.floor(Math.random() * (index + 1));
+                [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+            }
+            return shuffled;
+        }
+
+        function startRound() {
+            round += 1;
+            answered = false;
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            clearTimeout(stopAudioTimer);
+            currentInstrument = instruments[Math.floor(Math.random() * instruments.length)];
+            audioPlayer.src = currentInstrument.audio;
+            audioPlayer.load();
+            document.getElementById("round-label").textContent = `Round ${round}`;
+            feedbackElement.textContent = "Press “Play sound” to listen, then choose an answer.";
+            nextButton.hidden = true;
+            choicesElement.replaceChildren();
+
+            const options = shuffle([
+                currentInstrument,
+                ...shuffle(instruments.filter(instrument => instrument.name !== currentInstrument.name)).slice(0, 3)
+            ]);
+
+            options.forEach(instrument => {
+                const button = document.createElement("button");
+                button.className = "choice";
+                button.type = "button";
+                button.textContent = instrument.name;
+                button.addEventListener("click", () => chooseAnswer(button, instrument));
+                choicesElement.append(button);
+            });
+        }
+
+        async function playSound() {
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            try {
+                await audioPlayer.play();
+                clearTimeout(stopAudioTimer);
+                stopAudioTimer = setTimeout(() => audioPlayer.pause(), 5000);
+            } catch {
+                feedbackElement.textContent = "The audio clip could not load. Please try again.";
+            }
+        }
+
+        function chooseAnswer(button, instrument) {
+            if (answered) return;
+            answered = true;
+            document.querySelectorAll(".choice").forEach(choice => { choice.disabled = true; });
+            const correct = instrument.name === currentInstrument.name;
+            const answerButton = [...choicesElement.children].find(choice => choice.textContent === currentInstrument.name);
+            answerButton?.classList.add("correct");
+
+            if (correct) {
+                score += 1;
+                feedbackElement.textContent = `Correct! That sound was a ${currentInstrument.name}.`;
+            } else {
+                button.classList.add("incorrect");
+                feedbackElement.textContent = `Good try! That sound was a ${currentInstrument.name}.`;
+            }
+            document.getElementById("score-label").textContent = `Score: ${score}`;
+            nextButton.hidden = false;
+        }
+
+        function resetScore() {
+            score = 0;
+            round = 0;
+            document.getElementById("score-label").textContent = "Score: 0";
+            startRound();
+        }
+
+        document.getElementById("play-button").addEventListener("click", playSound);
+        nextButton.addEventListener("click", startRound);
+        document.getElementById("reset-button").addEventListener("click", resetScore);
+        startRound();
+    </script>
+</body>
+</html>

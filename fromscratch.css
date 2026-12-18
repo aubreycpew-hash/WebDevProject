@@ -1,0 +1,247 @@
+/* Custom stylesheet for the Classical Music page. */
+:root {
+    --green: #5f765d;
+    --deep-green: #294b3d;
+    --pale-green: #e4ece3;
+    --cream: #f6f4ee;
+    --paper: #fffefa;
+    --ink: #29332f;
+    --muted: #58665f;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+a {
+    color: var(--deep-green);
+}
+
+a:hover,
+a:focus-visible {
+    color: #456448;
+}
+
+.page-links {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    gap: 0.35rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 0 0 0 0.75rem;
+    background: var(--green);
+    box-shadow: 0 0.25rem 0.9rem rgba(0, 0, 0, 0.2);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.page-links a {
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.45rem;
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.page-links a:hover,
+.page-links a:focus-visible {
+    background: rgba(255, 255, 255, 0.18);
+    color: white;
+    outline: 2px solid white;
+}
+
+.hero {
+    padding: 7.5rem 1.5rem 4.5rem;
+    background: var(--green);
+    color: white;
+    text-align: center;
+}
+
+.hero h1,
+h2,
+.eyebrow,
+.button-link,
+footer {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.hero h1 {
+    margin: 0.2rem 0 0.75rem;
+    font-size: clamp(2.7rem, 8vw, 5rem);
+    line-height: 1.1;
+}
+
+.hero > p:not(.eyebrow) {
+    max-width: 650px;
+    margin: 0 auto 1.5rem;
+    font-size: 1.2rem;
+}
+
+.eyebrow {
+    margin: 0 0 0.45rem;
+    color: var(--green);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+}
+
+.hero .eyebrow {
+    color: #dce8dc;
+}
+
+.button-link {
+    display: inline-block;
+    padding: 0.7rem 1.1rem;
+    border-radius: 999px;
+    background: white;
+    color: var(--deep-green);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.button-link:hover,
+.button-link:focus-visible {
+    background: var(--pale-green);
+}
+
+main {
+    width: min(100% - 2rem, 940px);
+    margin: 2.5rem auto;
+}
+
+.content-card {
+    margin-bottom: 1.5rem;
+    padding: clamp(1.35rem, 4vw, 2.3rem);
+    border: 1px solid #e2e2d8;
+    border-radius: 16px;
+    background: var(--paper);
+    box-shadow: 0 8px 24px rgba(41, 51, 47, 0.06);
+}
+
+.introduction {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 2rem;
+}
+
+.pieces-card {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: center;
+    gap: 2rem;
+}
+
+.pieces-card img {
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.introduction img {
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+h2 {
+    margin: 0 0 0.7rem;
+    color: var(--deep-green);
+    font-size: clamp(1.6rem, 4vw, 2.1rem);
+    line-height: 1.25;
+}
+
+.era-list {
+    padding-left: 1.4rem;
+}
+
+.era-list > li {
+    margin: 0.7rem 0;
+}
+
+.era-list ul {
+    margin-top: 0.35rem;
+}
+
+.video-frame,
+.tableau-frame {
+    overflow: hidden;
+    width: 100%;
+    border-radius: 12px;
+    background: #17241d;
+}
+
+.video-frame {
+    aspect-ratio: 16 / 9;
+}
+
+.video-frame iframe,
+.tableau-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.tableau-frame {
+    height: 620px;
+    background: white;
+}
+
+.source-note {
+    margin-bottom: 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+footer {
+    padding: 1.5rem;
+    background: var(--deep-green);
+    color: white;
+    text-align: center;
+}
+
+footer a {
+    color: white;
+}
+
+@media (max-width: 680px) {
+    .introduction,
+    .pieces-card {
+        grid-template-columns: 1fr;
+    }
+
+    .page-links {
+        gap: 0.1rem;
+        padding: 0.4rem;
+    }
+
+    .page-links a {
+        padding: 0.4rem 0.45rem;
+        font-size: 0.78rem;
+    }
+
+    .tableau-frame {
+        height: 500px;
+    }
+}
